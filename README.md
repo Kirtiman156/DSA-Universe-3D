@@ -81,13 +81,12 @@ An interactive, immersive **3D Data Structure Visualizer** built with **Three.js
 
 ```
 DSA-Universe-3D/
-├── index.html                    # Main application page
-├── styles.css                    # All styles & themes
-├── script.js                     # Core logic (auth, 3D scene, data structures, sorting)
-├── enhanced-ds-visualizer.html   # Enhanced visualizer variant
+├── index.html          # Main application page
+├── styles.css          # All styles & themes
+├── script.js           # Core logic (auth, 3D scene, data structures, sorting)
 ├── lib/
-│   └── three.min.js              # Three.js library (local copy)
-└── README.md                     # This file
+│   └── three.min.js    # Three.js library (local copy)
+└── README.md           # This file
 ```
 
 ---
