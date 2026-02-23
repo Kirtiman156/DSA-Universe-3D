@@ -631,6 +631,15 @@ input {
     color: white;
 }
 
+.login-credits {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    color: rgba(148, 163, 184, 0.5);
+    letter-spacing: 0.3px;
+    font-weight: 400;
+}
+
 .login-container h1 {
     text-align: center;
     margin-bottom: 2rem;
