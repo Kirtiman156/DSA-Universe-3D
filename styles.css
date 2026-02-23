@@ -878,3 +878,294 @@ input {
         box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
     }
 }
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* Sidebar Toggle Button (hidden on desktop) */
+.sidebar-toggle {
+    display: none;
+    background: transparent;
+    border: var(--glass-border);
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    line-height: 1;
+}
+
+.sidebar-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--accent-color);
+}
+
+/* Sidebar Overlay (hidden by default) */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 49;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* === Small Desktop (≤1024px) === */
+@media (max-width: 1024px) {
+    .controls-sidebar {
+        width: 320px;
+    }
+
+    .header {
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+
+    .mode-btn {
+        font-size: 0.8rem;
+        padding: 0.6rem;
+    }
+
+    .logo h1 {
+        font-size: 1.3rem;
+    }
+}
+
+/* === Tablet (≤768px) === */
+@media (max-width: 768px) {
+
+    /* Show sidebar toggle */
+    .sidebar-toggle {
+        display: block;
+    }
+
+    /* Header: wrap into rows */
+    .header {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+
+    .logo {
+        order: 1;
+    }
+
+    .user-panel {
+        order: 2;
+    }
+
+    .sidebar-toggle {
+        order: 3;
+    }
+
+    .mode-selector {
+        order: 4;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .mode-btn {
+        font-size: 0.78rem;
+        padding: 0.55rem 0.5rem;
+    }
+
+    /* Sidebar: slide-out overlay from the right */
+    .controls-sidebar {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 340px;
+        max-width: 85vw;
+        height: 100vh;
+        z-index: 50;
+        background: rgba(15, 23, 42, 0.97);
+        backdrop-filter: blur(20px);
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        padding-top: calc(var(--spacing-md) + 10px);
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .controls-sidebar.open {
+        right: 0;
+    }
+
+    /* Canvas takes full width */
+    #canvas-container {
+        width: 100%;
+    }
+
+    /* Operations grid: keep 2-col but tighter */
+    .operations-grid {
+        gap: 6px;
+    }
+
+    .op-btn {
+        padding: 0.65rem;
+        font-size: 0.82rem;
+    }
+
+    /* Stats: tighter */
+    .stat-value {
+        font-size: 1.2rem;
+    }
+
+    .stat-item {
+        padding: var(--spacing-xs);
+    }
+
+    /* Edu message card: full width */
+    .edu-message-card {
+        width: 90%;
+        padding: 0.8rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    /* Canvas controls: adjust position */
+    .canvas-controls {
+        top: 10px;
+        left: 10px;
+    }
+
+    .canvas-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+    }
+}
+
+/* === Mobile (≤480px) === */
+@media (max-width: 480px) {
+
+    /* Login page adjustments */
+    .login-container {
+        padding: 24px 20px;
+        max-width: 95%;
+        border-radius: var(--radius-md);
+    }
+
+    .login-container h1 {
+        font-size: 1.3rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group input {
+        padding: 0.75rem 0.8rem;
+        font-size: 0.9rem;
+    }
+
+    .login-btn {
+        padding: 0.85rem;
+        font-size: 0.9rem;
+    }
+
+    /* Header tweaks */
+    .logo h1 {
+        font-size: 1.1rem;
+    }
+
+    .user-info {
+        font-size: 0.75rem;
+    }
+
+    .logout-btn {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.75rem;
+    }
+
+    /* Mode buttons: compact */
+    .mode-btn {
+        font-size: 0.7rem;
+        padding: 0.5rem 0.35rem;
+    }
+
+    /* Sidebar: wider on phone */
+    .controls-sidebar {
+        width: 100%;
+        max-width: 85vw;
+    }
+
+    /* Operations grid: single column */
+    .operations-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+    }
+
+    .op-btn {
+        padding: 0.6rem 0.4rem;
+        font-size: 0.75rem;
+        gap: 0.3rem;
+    }
+
+    /* Stats: keep 2-col but smaller */
+    .stats {
+        gap: var(--spacing-xs);
+    }
+
+    .stat-value {
+        font-size: 1.1rem;
+    }
+
+    .stat-label {
+        font-size: 0.7rem;
+    }
+
+    /* Message card */
+    .message-card {
+        padding: 0.7rem 1.2rem;
+        font-size: 0.85rem;
+    }
+
+    /* Data items */
+    .data-items {
+        max-height: 150px;
+    }
+
+    /* Tree/Sorting stat rows */
+    .tree-stat-row,
+    .sorting-stat-row {
+        padding: 6px 10px;
+    }
+
+    .tree-stat-label,
+    .sorting-stat-label {
+        font-size: 0.8rem;
+    }
+
+    .tree-stat-value,
+    .sorting-stat-value {
+        font-size: 0.95rem;
+    }
+
+    /* Demos */
+    .demo-btn {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    /* Settings */
+    .setting-row label {
+        font-size: 0.8rem;
+    }
+
+    .setting-select {
+        padding: 8px 10px;
+        font-size: 0.82rem;
+    }
+
+    /* Edu message */
+    .edu-message-card {
+        width: 95%;
+        font-size: 0.8rem;
+        bottom: 15px;
+    }
+}

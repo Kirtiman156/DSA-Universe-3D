@@ -2841,3 +2841,11 @@ function handleSize() {
 
 // Alias for queue size button
 function handleQueueSize() { handleSize(); }
+
+// === Responsive Sidebar Toggle ===
+function toggleSidebar() {
+    const sidebar = document.querySelector('.controls-sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (sidebar) sidebar.classList.toggle('open');
+    if (overlay) overlay.classList.toggle('active');
+}

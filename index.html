@@ -108,6 +108,8 @@
                 <span id="userInfo" class="user-info">Explorer</span>
                 <button class="logout-btn" onclick="logout()">Disconnect</button>
             </div>
+
+            <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
         </header>
 
         <!-- Workspace -->
@@ -128,6 +130,9 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Sidebar Overlay (mobile backdrop) -->
+            <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
             <!-- Controls Sidebar -->
             <aside class="controls-sidebar">
