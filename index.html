@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Data Structures Visualizer</title>
+    <!-- Modern Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css?v=20260205">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loader-container" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Login/Auth Section -->
+    <div class="login-wrapper" id="loginContainer">
+        <div class="login-container">
+            <div class="logo">
+                <h1>DSA Universe 3D</h1>
+                <p>Interactive Data Structure Visualization</p>
+            </div>
+
+            <div id="messageContainer"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="name@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+
+                <button type="submit" class="login-btn">Enter Universe</button>
+
+                <div class="divider">OR</div>
+
+                <button type="button" class="login-btn" style="background: rgba(255,255,255,0.1);" id="guestBtn">Explore
+                    as Guest</button>
+
+                <div class="toggle-form">
+                    New explorer? <a id="showRegister">Initialize Protocol</a>
+                </div>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label for="registerName">Explorer Name</label>
+                    <input type="text" id="registerName" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" required placeholder="name@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" required placeholder="Min 6 chars">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm</label>
+                    <input type="password" id="confirmPassword" required placeholder="Confirm password">
+                </div>
+
+                <button type="submit" class="login-btn">Create Profile</button>
+
+                <div class="toggle-form">
+                    Already initialized? <a id="showLogin">Access Profile</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Visualizer Application -->
+    <div class="app-container" id="visualizerContainer" style="display: none;">
+
+        <!-- Navbar -->
+        <header class="header">
+            <div class="logo">
+                <h1>DSA Universe</h1>
+            </div>
+
+            <div class="mode-selector">
+                <button class="mode-btn active" id="stackMode" onclick="setMode('stack')">Stack</button>
+                <button class="mode-btn" id="queueMode" onclick="setMode('queue')">Queue</button>
+                <button class="mode-btn" id="treeMode" onclick="setMode('tree')">Tree</button>
+                <button class="mode-btn" id="sortingMode" onclick="setMode('sorting')">Sorting</button>
+            </div>
+
+            <div class="user-panel">
+                <span id="userInfo" class="user-info">Explorer</span>
+                <button class="logout-btn" onclick="logout()">Disconnect</button>
+            </div>
+        </header>
+
+        <!-- Workspace -->
+        <div class="visualizer-workspace">
+
+            <!-- 3D Canvas -->
+            <div id="canvas-container">
+                <div class="message-overlay">
+                    <div id="visualizerMessage" class="message-card">
+                        Operation Complete
+                    </div>
+                </div>
+
+                <!-- Canvas Quick Controls -->
+                <div class="canvas-controls">
+                    <button class="canvas-btn" onclick="resetCamera()" title="Reset Camera View">
+                        🎥 Reset View
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls Sidebar -->
+            <aside class="controls-sidebar">
+
+                <!-- Input Section (for Stack/Queue/Tree, not Sorting) -->
+                <div id="inputSection" class="control-group">
+                    <div class="input-row">
+                        <input type="text" id="inputValue" placeholder="Value (e.g. 42, A)" maxlength="20">
+                    </div>
+
+                    <!-- Capacity Slider (Stack/Queue only) -->
+                    <div id="capacitySection" class="capacity-control">
+                        <label for="capacitySlider">
+                            Capacity: <span id="capacityDisplay">8</span>
+                        </label>
+                        <input type="range" id="capacitySlider" min="4" max="20" value="8"
+                            onchange="updateCapacity(this.value)" oninput="updateCapacityDisplay(this.value)">
+                    </div>
+                </div>
+
+                <!-- Operations Controls -->
+
+                <!-- Stack Controls -->
+                <div id="stackOperations" class="operations-grid">
+                    <button class="op-btn primary" onclick="handlePush()">
+                        <span>⬆️ Push</span>
+                    </button>
+                    <button class="op-btn warning" onclick="handlePop()">
+                        <span>⬇️ Pop</span>
+                    </button>
+                    <button class="op-btn" onclick="handlePeek()">
+                        <span>👁️ Peek</span>
+                    </button>
+                    <button class="op-btn" onclick="handleSize()">
+                        <span>📏 Size</span>
+                    </button>
+                    <button class="op-btn danger" onclick="handleClear()">
+                        <span>🗑️ Clear</span>
+                    </button>
+                    <button class="op-btn" onclick="handleBatchPush()">
+                        <span>📦 Batch Push</span>
+                    </button>
+                </div>
+
+                <!-- Stack Demos Section -->
+                <div id="stackDemos" class="demos-section">
+                    <h4>🎯 Demos</h4>
+                    <div class="demo-buttons">
+                        <button class="demo-btn" onclick="demoReverseString()">
+                            <span>🔄 Reverse String</span>
+                        </button>
+                        <button class="demo-btn" onclick="demoSortStack()">
+                            <span>📊 Sort Stack</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stack Status Indicator -->
+                <div id="stackStatus" class="status-indicator">
+                    <div class="status-bar">
+                        <div class="status-fill" id="stackFill"></div>
+                    </div>
+                    <span id="stackStatusText">Ready</span>
+                </div>
+
+                <!-- Queue Controls -->
+                <div id="queueOperations" class="operations-grid" style="display: none;">
+                    <button class="op-btn primary" onclick="handleEnqueue()">
+                        <span>➡️ Enqueue</span>
+                    </button>
+                    <button class="op-btn warning" onclick="handleDequeue()">
+                        <span>⬅️ Dequeue</span>
+                    </button>
+                    <button class="op-btn" onclick="handlePeekQueue()">
+                        <span>👁️ Front</span>
+                    </button>
+                    <button class="op-btn" onclick="handleQueueSize()">
+                        <span>📏 Size</span>
+                    </button>
+                    <button class="op-btn danger" onclick="handleQueueClear()">
+                        <span>🗑️ Clear</span>
+                    </button>
+                </div>
+
+                <!-- Tree Controls -->
+                <div id="treeOperations" class="operations-grid" style="display: none;">
+                    <button class="op-btn primary" onclick="handleTreeInsert()">
+                        <span>➕ Insert</span>
+                    </button>
+                    <button class="op-btn warning" onclick="handleTreeDelete()">
+                        <span>➖ Delete</span>
+                    </button>
+                    <button class="op-btn" onclick="handleTreeSearch()">
+                        <span>🔍 Search</span>
+                    </button>
+                    <button class="op-btn danger" onclick="handleTreeClear()">
+                        <span>🗑️ Clear</span>
+                    </button>
+                </div>
+
+                <!-- Sorting Controls -->
+                <div id="sortingOperations" class="operations-grid" style="display: none;">
+                    <button class="op-btn primary" onclick="handleGenerateArray()">
+                        <span>🎲 Generate</span>
+                    </button>
+                    <button class="op-btn" onclick="handleStartBubbleSort()" id="startSortBtn">
+                        <span>▶️ Bubble Sort</span>
+                    </button>
+                    <button class="op-btn" onclick="handleStartSelectionSort()">
+                        <span>🎯 Selection Sort</span>
+                    </button>
+                    <button class="op-btn" onclick="handleStartInsertionSort()">
+                        <span>📥 Insertion Sort</span>
+                    </button>
+                    <button class="op-btn warning" onclick="handlePauseSorting()" id="pauseSortBtn">
+                        <span>⏸️ Pause</span>
+                    </button>
+                    <button class="op-btn danger" onclick="handleSortingClear()">
+                        <span>🗑️ Clear</span>
+                    </button>
+                </div>
+
+                <!-- Sorting Settings -->
+                <div id="sortingSettings" class="control-group" style="display: none;">
+                    <h4>📊 Sorting Settings</h4>
+
+                    <div class="setting-row">
+                        <label for="arraySizeSlider">Array Size: <span id="arraySizeDisplay">8</span></label>
+                        <input type="range" id="arraySizeSlider" min="4" max="16" value="8"
+                            oninput="updateArraySizeDisplay(this.value)">
+                    </div>
+
+                    <div class="setting-row">
+                        <label for="sortSpeedSlider">Speed: <span id="sortSpeedDisplay">1x</span></label>
+                        <input type="range" id="sortSpeedSlider" min="0.5" max="3" step="0.5" value="1"
+                            oninput="updateSortSpeedDisplay(this.value)">
+                    </div>
+                </div>
+
+                <!-- Tree Traversal Settings -->
+                <div id="treeSettings" class="control-group" style="display: none;">
+                    <h4>🌲 Traversal Settings</h4>
+
+                    <div class="setting-row">
+                        <label for="traversalType">Type:</label>
+                        <select id="traversalType" class="setting-select">
+                            <option value="inorder">Inorder (L-Root-R)</option>
+                            <option value="preorder">Preorder (Root-L-R)</option>
+                            <option value="postorder">Postorder (L-R-Root)</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-row">
+                        <label for="traversalSpeed">Speed: <span id="speedDisplay">1x</span></label>
+                        <input type="range" id="traversalSpeed" min="0.5" max="3" step="0.5" value="1"
+                            oninput="updateSpeedDisplay(this.value)">
+                    </div>
+
+                    <button class="op-btn primary" onclick="handleTreeTraversals()"
+                        style="width: 100%; margin-top: 10px;">
+                        <span>▶️ Play Traversal</span>
+                    </button>
+                </div>
+
+                <!-- Stats Panel -->
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="sizeValue">0</div>
+                        <div class="stat-label">Current Size</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="capacityValue">8</div>
+                        <div class="stat-label">Max Capacity</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="opsCount">0</div>
+                        <div class="stat-label">Operations</div>
+                    </div>
+                </div>
+
+                <!-- Info Display -->
+                <div class="data-display" id="stackInfo">
+                    <h3>Stack (LIFO)</h3>
+                    <div class="data-items" id="stackItems"></div>
+                </div>
+
+                <div class="data-display" id="queueInfo" style="display: none;">
+                    <h3>Queue (FIFO)</h3>
+                    <div class="data-items" id="queueItems"></div>
+                </div>
+
+                <div class="data-display" id="treeInfo" style="display: none;">
+                    <h3>🌲 Tree Stats</h3>
+                    <div class="tree-stats">
+                        <div class="tree-stat-row">
+                            <span class="tree-stat-label">Height:</span>
+                            <span class="tree-stat-value" id="treeHeight">0</span>
+                        </div>
+                        <div class="tree-stat-row">
+                            <span class="tree-stat-label">Nodes:</span>
+                            <span class="tree-stat-value" id="treeNodeCount">0</span>
+                        </div>
+                        <div class="tree-stat-row">
+                            <span class="tree-stat-label">Leaves:</span>
+                            <span class="tree-stat-value" id="treeLeafCount">0</span>
+                        </div>
+                        <div class="tree-stat-row">
+                            <span class="tree-stat-label">Min:</span>
+                            <span class="tree-stat-value" id="treeMin">-</span>
+                        </div>
+                        <div class="tree-stat-row">
+                            <span class="tree-stat-label">Max:</span>
+                            <span class="tree-stat-value" id="treeMax">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sorting Info Panel -->
+                <div class="data-display" id="sortingInfo" style="display: none;">
+                    <h3>📊 <span id="sortAlgorithmTitle">Sorting</span></h3>
+                    <div class="sorting-stats">
+                        <div class="sorting-stat-row">
+                            <span class="sorting-stat-label">Algorithm:</span>
+                            <span class="sorting-stat-value" id="sortAlgorithm">-</span>
+                        </div>
+                        <div class="sorting-stat-row">
+                            <span class="sorting-stat-label">Time:</span>
+                            <span class="sorting-stat-value" id="sortTimeComplexity">-</span>
+                        </div>
+                        <div class="sorting-stat-row">
+                            <span class="sorting-stat-label">Space:</span>
+                            <span class="sorting-stat-value">O(1)</span>
+                        </div>
+                        <div class="sorting-stat-row highlight">
+                            <span class="sorting-stat-label">Comparisons:</span>
+                            <span class="sorting-stat-value" id="sortComparisons">0</span>
+                        </div>
+                        <div class="sorting-stat-row highlight">
+                            <span class="sorting-stat-label">Swaps:</span>
+                            <span class="sorting-stat-value" id="sortSwaps">0</span>
+                        </div>
+                        <div class="sorting-stat-row">
+                            <span class="sorting-stat-label">Status:</span>
+                            <span class="sorting-stat-value" id="sortStatus">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+
+    <script src="script.js?v=20260205"></script>
+</body>
+
+</html>
